@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>統一風格圖像產生的 Agent —— MIT xv6 核心架構學習圖卡</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #111111;
+      --border-color: #000000;
+      --user-grey: #d3d3d3;
+      --kernel-blue: #cbe8f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.65;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header {
+      border-bottom: 2.5px solid var(--border-color);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin: 0 0 10px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    .jump-link {
+      display: inline-block;
+      background-color: var(--kernel-blue);
+      color: #000;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 6px 14px;
+      border: 1.5px solid var(--border-color);
+      transition: background-color 0.15s;
+    }
+
+    .jump-link:hover {
+      background-color: #b2dcf0;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-top: 42px;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--border-color);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+
+    pre {
+      background-color: #f7f7f7;
+      border: 1.5px solid var(--border-color);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    ul, ol {
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      background-color: #eeeeee;
+      padding: 1px 5px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+    }
+
+    .gallery-section {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 2.5px solid var(--border-color);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      border: 1.5px solid var(--border-color);
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      background-color: var(--user-grey);
+      border-bottom: 1.5px solid var(--border-color);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .card-img-wrap {
+      padding: 12px;
+      background-color: #ffffff;
+      text-align: center;
+      border-bottom: 1.5px solid var(--border-color);
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #e0e0e0;
+      cursor: zoom-in;
+    }
+
+    .card-body {
+      padding: 14px;
+      font-size: 0.92rem;
+      background-color: #fafafa;
+      flex-grow: 1;
+    }
+
+    .refinement-box {
+      border: 1.5px solid var(--border-color);
+      background-color: #ffffff;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .refinement-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: inline-block;
+      background-color: var(--kernel-blue);
+      padding: 3px 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox img {
+      max-height: 92vh;
+      max-width: 92vw;
+      border: 2px solid #fff;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>作業：統一風格圖像產生的 Agent —— MIT xv6 作業系統核心架構學習圖卡</h1>
+    <div class="meta-bar">
+      <span><strong>使用工具：</strong>Google Gemini（Skills 技能功能：<code>xv6-dinosaur-illustrator</code>）</span>
+      <a class="jump-link" href="#works">直接跳轉至三、統一風格作品展示（3 張圖卡） ↓</a>
+    </div>
+  </header>
+
+  <section id="specs">
+    <h2>一、 使用的 AI 工具與專案設定</h2>
+    <p>
+      本次使用 <strong>Google Gemini</strong> 的 <strong>Skills（技能）</strong> 功能建立專屬生圖 Agent（<code>xv6-dinosaur-illustrator</code>），並以 Silberschatz《Operating System Concepts》（恐龍本）Figure 1.13 作為 2D 扁平向量教科書圖表風格基準。
+    </p>
+
+    <!-- 新增：參考基準圖展示框 -->
+    <div style="border: 1.5px solid #000; padding: 14px; margin: 16px 0; background: #fafafa; text-align: center;">
+      <div style="font-weight: 700; margin-bottom: 10px; font-size: 0.95rem;">風格參考基準圖（Silberschatz《Operating System Concepts》Figure 1.13）</div>
+      <img src="ref_fig1_13.png" alt="Reference Figure 1.13" style="max-width: 560px; width: 100%; height: auto; border: 1px solid #ccc; cursor: zoom-in;" onclick="openLightbox(this.src)">
+    </div>
+    
+    <pre># xv6 Dinosaur Illustrator
+Generate vertical 3:4 study cards for MIT xv6 (RISC-V) that strictly replicate the iconic 2D flat vector diagram style of Silberschatz's Operating System Concepts ("Dinosaur Book").
+
+Strict Visual Style Specification:
+- Aspect Ratio &amp; Layout: Vertical 3:4 study card format with generous pure white margins around the entire diagram.
+- Medium &amp; Finish: Clean 2D flat vector textbook diagram. Zero 3D effects, zero drop shadows, zero gradients, and zero hand-drawn or sketchy textures.
+- Exact Color Palette:
+  - Canvas Background: Pure White (#FFFFFF)
+  - User Space / Device I/O Container: Light Neutral Grey (#D3D3D3)
+  - Kernel Space Container: Soft Sky Blue (#CBE8F6)
+  - Function / State / Data Structure Nodes: Pure White (#FFFFFF) with solid black border
+  - Privilege Boundary (User/Kernel split): Solid Black (#000000) thick horizontal line (2.5px)
+- Line &amp; Stroke: Sharp 1.5px solid black (#000000) rectangular borders with strict 90-degree corners (no rounded corners). Clean orthogonal or straight solid black arrows with sharp triangular arrowheads.
+- Typography: Clean geometric sans-serif font (Helvetica/Arial style), pure black (#000000) text centered inside boxes. All labels must be concise, accurate English.
+- Caption Footer: Centered at the bottom in black sans-serif: Figure X.Y  &lt;Title&gt; with Figure X.Y in bold.
+
+Negative Constraints:
+- Do not include mascots, dinosaurs, glossy icons, rounded comic bubbles, or dark backgrounds.
+- Do not use rounded rectangles, drop shadows, bevels, or color gradients anywhere in the diagram.
+- Do not misspell xv6 C or RISC-V assembly function names.</pre>
+  </section>
+
+  <section id="workflow">
+    <h2>二、 製作流程介紹</h2>
+    <p>
+      為避免單次 Prompt 生成時「抽卡」導致版面與畫風飄移，本次建立了一套<strong>「以單一基礎圖建立視覺規格基準（Anchor），再透過多輪增量修改（Iterative Refinement）維持系列一致」</strong>的 4 階段工作流：
+    </p>
+    <ol>
+      <li><strong>階段 1：鎖定風格基準圖（建立 Visual Anchor）</strong>：呼叫 <code>xv6-dinosaur-illustrator</code> 技能，以結構化版面描述生成第一張圖 <code>Figure 1.1</code>，確立整套學習卡的字體大小、<code>1.5px</code> 直角黑框、<code>2.5px</code> 特權分隔線、<code>#D3D3D3</code> / <code>#CBE8F6</code> 配色與四周留白比例。</li>
+      <li><strong>階段 2：跨圖風格繼承（Style &amp; Layout Transfer）</strong>：生成 <code>Figure 2.1</code>（核心記憶體配置）與 <code>Figure 3.1</code>（第一個使用者行程啟動）時，將已生成的圖片作為視覺參考（<code>image_references</code>）傳入，僅替換區塊內的技術文字與箭頭流向，確保三張圖並列時版面骨架完全統一。</li>
+      <li><strong>階段 3：對齊真實原始碼與硬體規格（Code &amp; Spec Grounding）</strong>：直接貼入 xv6-riscv 原始碼（<code>memlayout.h</code>、<code>vm.c</code>、<code>proc.c</code>、<code>trap.c</code>、<code>trampoline.S</code>）與核心函式執行順序進行技術校對，修正記憶體遞減順序、補齊完整 7 步驟啟動流程，並統一採用真實 RISC-V 硬體特權標籤。</li>
+      <li><strong>階段 4：局部文字微調（In-place Text Refinement）</strong>：針對局部方框的文字細節進行增量修改，要求模型僅更動目標方框內的文字，完全保留既有的框線幾何與箭頭流向。</li>
+    </ol>
+  </section>
+
+  <section id="works" class="gallery-section">
+    <h2>三、 統一風格作品展示</h2>
+    <p>點擊任一圖卡可放大檢視細節：</p>
+
+    <div class="gallery-grid">
+      <!-- 作品 1 -->
+      <article class="card">
+        <div class="card-header">作品 1：Figure 1.1 — System Call 呼叫路徑</div>
+        <div class="card-img-wrap">
+          <img src="fig1_syscall.png" alt="Figure 1.1 xv6 RISC-V system call execution path" onclick="openLightbox(this.src)">
+        </div>
+        <div class="card-body">
+          呈現使用者行程在 <code>U-mode (sstatus.SPP = 0)</code> 下透過 <code>usys.S: ecall stub</code> 觸發 trap，進入 <code>S-mode (sstatus.SPP = 1)</code> 依序執行 <code>trampoline.S: uservec</code>、<code>trap.c: usertrap()</code>、<code>syscall.c: syscall()</code>、<code>sysproc.c / sysfile.c: sys_*()</code>、<code>trap.c: usertrapret()</code> 與 <code>trampoline.S: userret</code>，最後透過 <code>sret</code> 返回使用者空間的完整呼叫鏈。
+        </div>
+      </article>
+
+      <!-- 作品 2 -->
+      <article class="card">
+        <div class="card-header">作品 2：Figure 2.1 — Kernel Memory Layout</div>
+        <div class="card-img-wrap">
+          <img src="fig2_memlayout.png" alt="Figure 2.1 xv6 RISC-V kernel memory layout and page table setup" onclick="openLightbox(this.src)">
+        </div>
+        <div class="card-body">
+          依據 QEMU <code>virt</code> 機器與 <code>memlayout.h</code>，由高虛擬位址（<code>MAXVA</code>）至低實體位址（<code>0x00001000</code>）嚴格遞減呈現 <code>TRAMPOLINE</code>、<code>KSTACK(p)</code>、Guard Page、可用實體記憶體（<code>end to PHYSTOP</code>）、Kernel Data/Text 與 MMIO 裝置（<code>VIRTIO0</code> &rarr; <code>UART0</code> &rarr; <code>PLIC</code> &rarr; <code>CLINT</code> &rarr; <code>Boot ROM</code>），並標註 <code>main() -&gt; kinit() -&gt; kvminit() -&gt; kvmmake() -&gt; kvminithart()</code> 設定鏈。
+        </div>
+      </article>
+
+      <!-- 作品 3 -->
+      <article class="card">
+        <div class="card-header">作品 3：Figure 3.1 — userinit() 啟動流程</div>
+        <div class="card-img-wrap">
+          <img src="fig3_userinit.png" alt="Figure 3.1 Execution flow of userinit() creating the first user process in xv6" onclick="openLightbox(this.src)">
+        </div>
+        <div class="card-body">
+          完整呈現開機後由 <code>main() &amp; userinit()</code> 載入 <code>initcode</code>，經 <code>scheduler()</code>、<code>swtch()</code>、<code>forkret()</code> 至 <code>usertrapret() -&gt; userret</code> 透過 <code>sret</code> 進入 <code>U-mode</code> 執行 <code>initcode.S: exec("/init", argv)</code>，再經 <code>ecall</code> 進入 <code>kernel/exec.c: exec()</code> 替換映像檔並透過 <code>sret</code> 執行 <code>/init -&gt; sh (Shell)</code> 的完整閉環。
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="consistency">
+    <h2>四、 風格一致性、原始碼對照校對與修正說明</h2>
+
+    <h3>1. 三張作品的視覺一致性特徵</h3>
+    <ul>
+      <li><strong>色彩語意一致</strong>：三張圖皆嚴格遵守「淺灰（<code>#D3D3D3</code>）＝使用者空間 / 周邊 I/O」、「淺粉藍（<code>#CBE8F6</code>）＝核心特權空間」、「純白（<code>#FFFFFF</code>）＝執行函式或記憶體區塊」的色彩編碼。</li>
+      <li><strong>幾何與線條一致</strong>：全系列統一採用無圓角 90 度直角黑框（<code>1.5px</code>）、無陰影扁平向量質感，並以粗黑水平線（<code>2.5px</code>）作為特權級別邊界。</li>
+      <li><strong>排版與圖說一致</strong>：皆為 <code>3:4</code> 直式構圖，上方為置中無襯線粗體標題，底部統一以粗體 <code>Figure X.1</code> 搭配正體英文圖說收尾。</li>
+    </ul>
+
+    <h3>2. 對照 xv6 原始碼的技術校對與三輪修正歷程</h3>
+
+    <div class="refinement-box">
+      <div class="refinement-title">調整一：對齊 memlayout.h 記憶體位址遞減排列與 7 步驟行程啟動流程（Figure 2.1 與 Figure 3.1）</div>
+      <ul>
+        <li><strong>Figure 2.1 記憶體位址嚴格由高到低排列</strong>：依據 QEMU <code>virt</code> 機器與 <code>kernel/memlayout.h</code> 的實體位址定義，將下方 <code>memory-mapped I/O devices</code> 區塊修正為嚴格由高位址往低位址遞減排列（<code>VIRTIO0 0x10001000</code> &rarr; <code>UART0 0x10000000</code> &rarr; <code>PLIC 0x0C000000</code> &rarr; <code>CLINT 0x02000000</code> &rarr; <code>Boot ROM 0x00001000</code>），並將核心可用記憶體與核心堆疊標示精確更新為 <code>end to PHYSTOP</code> 與 <code>KSTACK(p)</code>。</li>
+        <li><strong>Figure 3.1 完整涵蓋 7 步驟使用者程式啟動流程</strong>：對照 <code>kernel/main.c</code>、<code>proc.c</code>、<code>swtch.S</code>、<code>trap.c</code> 與 <code>exec.c</code>，完整補齊 7 個核心執行階段：<code>1. kernel/main.c: main() &amp; userinit()</code>（將 <code>initcode</code> 載入第一個使用者分頁表）&rarr; <code>2. kernel/proc.c: scheduler()</code> &rarr; <code>3. kernel/swtch.S: swtch()</code> &rarr; <code>4. kernel/proc.c: forkret()</code> &rarr; <code>5. kernel/trap.c: usertrapret() -&gt; trampoline.S: userret</code>（透過 <code>sret</code> 切換至 <code>U-mode</code> 執行 <code>initcode.S: exec("/init", argv)</code>）&rarr; <code>6. ecall</code> 進入 <code>kernel/exec.c: exec()</code> 載入 <code>/init</code> 執行檔（建立 text、data、stack、TRAPFRAME、TRAMPOLINE）並再次透過 <code>sret</code> 開始執行使用者程式。</li>
+      </ul>
+    </div>
+
+    <div class="refinement-box">
+      <div class="refinement-title">調整二：全系列統一為 RISC-V 硬體特權標註 sstatus.SPP（Figure 1.1、Figure 2.1 與 Figure 3.1）</div>
+      <p>
+        初版圖表沿用教科書抽象寫法（<code>mode bit = 1 / 0</code>）。對照 RISC-V Privileged Architecture 與 xv6 原始碼（<code>trap.c</code> 中 <code>usertrapret()</code> 清除 <code>SSTATUS_SPP</code> 後執行 <code>sret</code> 的實際硬體行為），將三張圖全數更新為精確硬體標註：
+      </p>
+      <ul>
+        <li><strong>Figure 1.1</strong>：使用者模式改標為 <code>U-mode (sstatus.SPP = 0)</code>，核心模式改標為 <code>S-mode (sstatus.SPP = 1)</code>，且 <code>ecall</code> 陷阱與 <code>sret</code> 返回路徑皆標示硬體實際判讀的 <code>sstatus.SPP = 0</code>。</li>
+        <li><strong>Figure 2.1</strong>：右側核心特權模式標註更新為 <code>S-mode (sstatus.SPP = 1)</code>，維持與其餘兩張圖一致的特權語意。</li>
+        <li><strong>Figure 3.1</strong>：上下區塊與兩條 <code>sret</code> 返回路徑全數更新為 <code>U-mode (sstatus.SPP = 0)</code> 與 <code>S-mode (sstatus.SPP = 1)</code>，完整呈現從核心態切換至使用者態的硬體機制。</li>
+      </ul>
+    </div>
+
+    <div class="refinement-box">
+      <div class="refinement-title">調整三：局部方框文字微調以釐清第一個使用者行程脈絡（Figure 3.1）</div>
+      <p>
+        在 <code>Figure 3.1</code> 定稿階段，針對右上角 <code>U-mode</code> 方框進行局部文字微調（In-place Text Refinement），將標註更新為 <code>User Program Loaded: /init -&gt; sh (Shell)</code>，清楚說明 <code>initcode.S</code> 透過 <code>exec("/init", argv)</code> 載入第一個使用者程式 <code>/init</code> 後，接著啟動互動式 Shell（<code>sh</code>）的完整脈絡，同時完全保留其餘框線、配色與箭頭排版的一致性。
+      </p>
+    </div>
+  </section>
+
+  <div id="lightbox" class="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="" alt="Enlarged diagram">
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
